@@ -144,6 +144,7 @@ export function buildQuestion(mode, item, pool, options) {
   const dir = options.meaningDir === 'mixed'
     ? (Math.random() < 0.5 ? 'de2en' : 'en2de')
     : options.meaningDir;
+  const directionLabel = dir === 'en2de' ? 'Translate to German' : 'Translate to English';
 
   if (dir === 'en2de') {
     const prompt = item.en.slice(0, 2).join(' / ');
@@ -151,7 +152,7 @@ export function buildQuestion(mode, item, pool, options) {
     return {
       mode: 'meaning',
       prompt,
-      sub: `POS: ${item.pos}`,
+      sub: directionLabel,
       format: options.answerFormat,
       choices: choices.sort(() => Math.random() - 0.5),
       check: (ans) => norm(ans) === norm(item.lemma),
@@ -164,7 +165,7 @@ export function buildQuestion(mode, item, pool, options) {
   return {
     mode: 'meaning',
     prompt: item.article ? `${item.article} ${item.lemma}` : item.lemma,
-    sub: `POS: ${item.pos}`,
+    sub: directionLabel,
     format: options.answerFormat,
     choices: choices.sort(() => Math.random() - 0.5),
     check: (ans) => item.en.some((g) => norm(g) === norm(ans)),

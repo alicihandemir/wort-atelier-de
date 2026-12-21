@@ -94,6 +94,11 @@ function pickNextItem(pool) {
 }
 
 function renderCard() {
+  const card = el('drillCard');
+  card.classList.remove('question-enter');
+  void card.offsetWidth;
+  card.classList.add('question-enter');
+
   const pool = getExercisePool();
   el('poolCount').textContent = `${pool.length} words in filter`;
 
@@ -261,7 +266,11 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
+      document.querySelectorAll('.mode-btn').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
       state.mode = btn.dataset.mode;
+      el('exerciseSettings').classList.toggle('meaning-settings', state.mode === 'meaning');
       el('meaningControls').classList.toggle('hidden', state.mode !== 'meaning');
       el('answerFormatControls').classList.toggle(
         'hidden',

@@ -42,17 +42,26 @@
 
     <!-- DRILL VIEW -->
     <section id="view-drill" class="view active">
-      <div class="mode-bar" id="modeBar">
-        <button class="mode-btn active" data-mode="meaning">Meaning (DE ↔ EN)</button>
-        <button class="mode-btn" data-mode="article">Article</button>
-        <button class="mode-btn" data-mode="conjugation">Verb Conjugation</button>
-        <button class="mode-btn" data-mode="participle2">Partizip II</button>
-        <button class="mode-btn" data-mode="command">Command</button>
-        <button class="mode-btn" data-mode="case">Case</button>
-        <button class="mode-btn" data-mode="wordOrder">Word Order</button>
-        <button class="mode-btn" data-mode="comparison">Comparison</button>
-        <button class="mode-btn" data-mode="mistakes">Mistake Hunter</button>
-      </div>
+      <div class="drill-layout">
+        <aside class="exercise-sidebar">
+          <p class="eyebrow">Practice</p>
+          <h2>Exercises</h2>
+          <nav class="mode-bar" id="modeBar" aria-label="Exercise types">
+            <button class="mode-btn active" data-mode="meaning" aria-pressed="true">Meaning <span>DE ↔ EN</span></button>
+            <button class="mode-btn" data-mode="article" aria-pressed="false">Article</button>
+            <button class="mode-btn" data-mode="conjugation" aria-pressed="false">Verb Conjugation</button>
+            <button class="mode-btn" data-mode="participle2" aria-pressed="false">Partizip II</button>
+            <button class="mode-btn" data-mode="command" aria-pressed="false">Command</button>
+            <button class="mode-btn" data-mode="case" aria-pressed="false">Case</button>
+            <button class="mode-btn" data-mode="wordOrder" aria-pressed="false">Word Order</button>
+            <button class="mode-btn" data-mode="comparison" aria-pressed="false">Comparison</button>
+            <button class="mode-btn" data-mode="mistakes" aria-pressed="false">Mistake Hunter</button>
+          </nav>
+          <p class="sidebar-note">A little practice, a little progress.</p>
+        </aside>
+
+        <div class="exercise-main">
+          <div class="exercise-settings meaning-settings" id="exerciseSettings">
 
       <div class="sub-controls" id="meaningControls">
         <fieldset class="meaning-types" id="meaningTypes">
@@ -112,6 +121,7 @@
           <span id="commandTypeOptions" class="drill-filter-options"></span>
         </fieldset>
       </div>
+          </div>
 
       <article class="card" id="drillCard">
         <div class="card-top">
@@ -144,6 +154,8 @@
 
         <div id="feedbackBox" class="feedback hidden"></div>
       </article>
+        </div>
+      </div>
     </section>
 
     <!-- WORD BANK VIEW -->
