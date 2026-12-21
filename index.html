@@ -28,12 +28,6 @@
         </select>
       </label>
       <label>
-        POS
-        <select id="filterPos">
-          <option value="ALL">All</option>
-        </select>
-      </label>
-      <label>
         Pack
         <select id="filterPack">
           <option value="ALL">All</option>
@@ -50,14 +44,25 @@
     <section id="view-drill" class="view active">
       <div class="mode-bar" id="modeBar">
         <button class="mode-btn active" data-mode="meaning">Meaning (DE ↔ EN)</button>
-        <button class="mode-btn" data-mode="article">Article &amp; Noun</button>
-        <button class="mode-btn" data-mode="verb">Verb Forms</button>
-        <button class="mode-btn" data-mode="separable">Separable &amp; Imperative</button>
-        <button class="mode-btn" data-mode="syntax">Case &amp; Comparison</button>
+        <button class="mode-btn" data-mode="article">Article</button>
+        <button class="mode-btn" data-mode="conjugation">Verb Conjugation</button>
+        <button class="mode-btn" data-mode="participle2">Partizip II</button>
+        <button class="mode-btn" data-mode="command">Command</button>
+        <button class="mode-btn" data-mode="case">Case</button>
+        <button class="mode-btn" data-mode="wordOrder">Word Order</button>
+        <button class="mode-btn" data-mode="comparison">Comparison</button>
         <button class="mode-btn" data-mode="mistakes">Mistake Hunter</button>
       </div>
 
       <div class="sub-controls" id="meaningControls">
+        <fieldset class="meaning-types" id="meaningTypes">
+          <legend>Word types</legend>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="meaningTypeAll" value="ALL" checked />
+            All types
+          </label>
+          <span id="meaningTypeOptions" class="meaning-type-options"></span>
+        </fieldset>
         <label>
           Direction
           <select id="meaningDir">
@@ -66,6 +71,9 @@
             <option value="en2de">EN → DE</option>
           </select>
         </label>
+      </div>
+
+      <div class="sub-controls" id="answerFormatControls">
         <label>
           Answer Type
           <select id="answerFormat">
@@ -73,6 +81,36 @@
             <option value="typing">Typing</option>
           </select>
         </label>
+      </div>
+
+      <div class="sub-controls mode-controls hidden" id="conjugationControls">
+        <fieldset class="drill-filter">
+          <legend>People to practice</legend>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="conjugationPersonAll" checked />
+            All persons
+          </label>
+          <span id="conjugationPersonOptions" class="drill-filter-options"></span>
+        </fieldset>
+      </div>
+
+      <div class="sub-controls mode-controls hidden" id="commandControls">
+        <fieldset class="drill-filter">
+          <legend>Command for</legend>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="commandPersonAll" checked />
+            All
+          </label>
+          <span id="commandPersonOptions" class="drill-filter-options"></span>
+        </fieldset>
+        <fieldset class="drill-filter">
+          <legend>Verb type</legend>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="commandTypeAll" checked />
+            All
+          </label>
+          <span id="commandTypeOptions" class="drill-filter-options"></span>
+        </fieldset>
       </div>
 
       <article class="card" id="drillCard">
