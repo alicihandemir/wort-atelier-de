@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WortAtelier DE — Offline Trainer</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>WortAtelier DE</h1>
+      <span id="datasetMeta" class="meta-pill">Loading words.min.json…</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="drill" role="tab">Drill</button>
+      <button class="tab" data-view="bank" role="tab">Word Bank</button>
+      <button class="tab" data-view="progress" role="tab">Progress</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="filters" aria-label="Filters">
+      <label>
+        Level
+        <select id="filterLevel">
+          <option value="ALL">All</option>
+        </select>
+      </label>
+      <label>
+        POS
+        <select id="filterPos">
+          <option value="ALL">All</option>
+        </select>
+      </label>
+      <label>
+        Pack
+        <select id="filterPack">
+          <option value="ALL">All</option>
+        </select>
+      </label>
+      <label class="checkbox-inline">
+        <input type="checkbox" id="includeAutoLevel" checked />
+        Include auto-level
+      </label>
+      <span id="poolCount" class="muted"></span>
+    </section>
+
+    <!-- DRILL VIEW -->
+    <section id="view-drill" class="view active">
+      <div class="mode-bar" id="modeBar">
+        <button class="mode-btn active" data-mode="meaning">Meaning (DE ↔ EN)</button>
+        <button class="mode-btn" data-mode="article">Article &amp; Noun</button>
+        <button class="mode-btn" data-mode="verb">Verb Forms</button>
+        <button class="mode-btn" data-mode="separable">Separable &amp; Imperative</button>
+        <button class="mode-btn" data-mode="syntax">Case &amp; Comparison</button>
+        <button class="mode-btn" data-mode="mistakes">Mistake Hunter</button>
+      </div>
+
+      <div class="sub-controls" id="meaningControls">
+        <label>
+          Direction
+          <select id="meaningDir">
+            <option value="mixed">Mixed (DE ↔ EN)</option>
+            <option value="de2en">DE → EN</option>
+            <option value="en2de">EN → DE</option>
+          </select>
+        </label>
+        <label>
+          Answer Type
+          <select id="answerFormat">
+            <option value="mcq">Multiple Choice</option>
+            <option value="typing">Typing</option>
+          </select>
+        </label>
+      </div>
+
+      <article class="card" id="drillCard">
+        <div class="card-top">
+          <span id="cardBadges" class="badges"></span>
+          <span id="cardStats" class="muted"></span>
+        </div>
+        <h2 id="promptText" class="prompt">Preparing session…</h2>
+        <p id="promptSub" class="muted"></p>
+
+        <div id="choicesBox" class="choices"></div>
+
+        <div id="typingBox" class="typing-box hidden">
+          <input id="answerInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type your answer…" />
+          <div class="umlaut-bar" aria-label="German characters">
+            <button type="button" data-char="ä">ä</button>
+            <button type="button" data-char="ö">ö</button>
+            <button type="button" data-char="ü">ü</button>
+            <button type="button" data-char="ß">ß</button>
+            <button type="button" data-char="Ä">Ä</button>
+            <button type="button" data-char="Ö">Ö</button>
+            <button type="button" data-char="Ü">Ü</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="submitBtn" class="primary">Check (Enter)</button>
+          <button id="nextBtn" class="secondary hidden">Next (Enter)</button>
+          <button id="flagBtn" class="ghost">Mark Weak</button>
+        </div>
+
+        <div id="feedbackBox" class="feedback hidden"></div>
+      </article>
+    </section>
+
+    <!-- WORD BANK VIEW -->
+    <section id="view-bank" class="view">
+      <div class="bank-toolbar">
+        <input id="bankSearch" type="search" placeholder="Search German or English…" />
+        <span id="bankSummary" class="muted"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lemma</th>
+              <th>POS</th>
+              <th>Level</th>
+              <th>English</th>
+              <th>Forms / Notes</th>
+              <th>Weak</th>
+            </tr>
+          </thead>
+          <tbody id="bankBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button id="prevPage">Prev</button>
+        <span id="pageInfo"></span>
+        <button id="nextPage">Next</button>
+      </div>
+    </section>
+
+    <!-- PROGRESS VIEW -->
+    <section id="view-progress" class="view">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="progress-actions">
+        <button id="exportProgress">Export progress.json</button>
+        <label class="file-label">
+          Import progress.json
+          <input type="file" id="importProgress" accept="application/json" hidden />
+        </label>
+        <button id="resetProgress" class="danger">Reset All Progress</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
