@@ -52,9 +52,12 @@ export async function loadWordsDataset(url = './words.min.json') {
 
 export const capabilities = {
   article: (w) => w.pos === 'noun' && Boolean(w.article),
-  verb: (w) => w.pos === 'verb' && w.formsComplete && Boolean(w.participle2 || w.present),
-  separable: (w) => w.pos === 'verb' && (w.separable || Boolean(w.imperative?.du)),
-  syntax: (w) => Boolean(w.caseRule || w.verbPosition || w.comparative || w.superlative)
+  conjugation: (w) => w.pos === 'verb' && Object.values(w.present || {}).some(Boolean),
+  participle2: (w) => w.pos === 'verb' && Boolean(w.participle2),
+  command: (w) => w.pos === 'verb' && Boolean(w.imperative?.du || w.imperative?.ihr),
+  case: (w) => Boolean(w.caseRule),
+  wordOrder: (w) => Boolean(w.verbPosition),
+  comparison: (w) => Boolean(w.comparative || w.superlative)
 };
 
 export function summarizeForms(w) {

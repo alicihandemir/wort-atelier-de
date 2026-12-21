@@ -1,8 +1,17 @@
 const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
+export const VERB_PERSONS = [
+  { key: 'ich', label: 'ich (I)' },
+  { key: 'du', label: 'du (you, singular)' },
+  { key: 'er_sie_es', label: 'er/sie/es (he/she/it)' },
+  { key: 'wir', label: 'wir (we)' },
+  { key: 'ihr', label: 'ihr (you, plural)' },
+  { key: 'sie_Sie', label: 'sie/Sie (they/you formal)' }
+];
+
 function pickDistractors(pool, target, formatter, count = 3) {
-  const samePos = pool.filter((w) => w.id !== target.id && w.pos === target.pos);
-  const fallback = pool.filter((w) => w.id !== target.id);
+  const samePos = pool.filter((w) => w.id !== target.id && w.pos === target.pos && formatter(w));
+  const fallback = pool.filter((w) => w.id !== target.id && formatter(w));
   const source = samePos.length >= count ? samePos : fallback;
 
   const picked = [];
@@ -34,46 +43,100 @@ export function buildQuestion(mode, item, pool, options) {
     };
   }
 
-  if (mode === 'verb') {
-    const targetForm = item.participle2 || item.present?.er_sie_es || item.preteriteIch;
-    const promptForm = item.participle2 ? 'Partizip II' : '3rd sg. present';
-    const choices = [targetForm, ...pickDistractors(pool, item, (w) => w.participle2 || w.present?.er_sie_es || w.preteriteIch)];
+  if (mode === 'conjugation') {
+    const selectedPersons = options.conjugationPersons.length
+      ? options.conjugationPersons
+      : VERB_PERSONS.map((person) => person.key);
+    const availablePersons = selectedPersons.filter((person) => item.present?.[person]);
+    const personKey = availablePersons[Math.floor(Math.random() * availablePersons.length)];
+    const person = VERB_PERSONS.find((entry) => entry.key === personKey);
+    const targetForm = item.present[personKey];
+    const choices = [targetForm, ...pickDistractors(pool, item, (w) => w.present?.[personKey])];
     return {
       mode,
       prompt: item.lemma,
-      sub: `${promptForm} · ${item.en.join(', ')}`,
+      sub: `Present tense · ${person.label} · ${item.en.join(', ')}`,
       format: options.answerFormat === 'typing' ? 'typing' : 'mcq',
       choices: choices.sort(() => Math.random() - 0.5),
       check: (ans) => norm(ans) === norm(targetForm),
-      expected: `${item.aux ? item.aux + ' ' : ''}${targetForm} (pret. ${item.preteriteIch || '—'})`
+      expected: `${person.label}: ${targetForm}`
     };
   }
 
-  if (mode === 'separable') {
-    const expected = item.imperative?.du || item.prefix || '—';
-    const choices = [expected, ...pickDistractors(pool, item, (w) => w.imperative?.du || w.prefix || '')];
+  if (mode === 'participle2') {
+    const targetForm = item.participle2;
+    const choices = [targetForm, ...pickDistractors(pool, item, (w) => w.participle2)];
     return {
       mode,
       prompt: item.lemma,
-      sub: item.separable ? 'Separable verb — du imperative / prefix' : 'Imperative (du)',
+      sub: `Partizip II · ${item.en.join(', ')}`,
+      format: options.answerFormat === 'typing' ? 'typing' : 'mcq',
+      choices: choices.sort(() => Math.random() - 0.5),
+      check: (ans) => norm(ans) === norm(targetForm),
+      expected: `${targetForm}${item.aux ? ` (with ${item.aux})` : ''}`
+    };
+  }
+
+  if (mode === 'command') {
+    const selectedPersons = options.commandPersons.length ? options.commandPersons : ['du', 'ihr'];
+    const availablePersons = selectedPersons.filter((person) => item.imperative?.[person]);
+    const personKey = availablePersons[Math.floor(Math.random() * availablePersons.length)];
+    const targetForm = item.imperative[personKey];
+    const verbType = item.separable ? 'separable' : 'non-separable';
+    const choices = [targetForm, ...pickDistractors(pool, item, (w) => w.imperative?.[personKey])];
+    return {
+      mode,
+      prompt: item.lemma,
+      sub: `${personKey} command · ${verbType} verb`,
       format: 'mcq',
       choices: choices.sort(() => Math.random() - 0.5),
-      check: (ans) => norm(ans) === norm(expected),
-      expected: `du: ${item.imperative?.du || '—'} · ihr: ${item.imperative?.ihr || '—'}`
+      check: (ans) => norm(ans) === norm(targetForm),
+      expected: `${personKey}: ${targetForm}`
     };
   }
 
-  if (mode === 'syntax') {
-    const target = item.caseRule || item.verbPosition || item.comparative || item.superlative;
-    const choices = [target, ...pickDistractors(pool, item, (w) => w.caseRule || w.verbPosition || w.comparative || w.superlative || '')];
+  if (mode === 'case') {
+    const target = item.caseRule;
+    const choices = [target, ...pickDistractors(pool, item, (w) => w.caseRule)];
     return {
       mode,
       prompt: item.lemma,
-      sub: `${item.pos} · ${item.en.join(', ')}`,
+      sub: `Case · ${item.en.join(', ')}`,
       format: 'mcq',
       choices: choices.sort(() => Math.random() - 0.5),
       check: (ans) => norm(ans) === norm(target),
-      expected: [item.caseRule, item.verbPosition, item.comparative, item.superlative].filter(Boolean).join(' · ')
+      expected: target
+    };
+  }
+
+  if (mode === 'wordOrder') {
+    const target = item.verbPosition;
+    const choices = [target, ...pickDistractors(pool, item, (w) => w.verbPosition)];
+    return {
+      mode,
+      prompt: item.lemma,
+      sub: `Word order · ${item.en.join(', ')}`,
+      format: 'mcq',
+      choices: choices.sort(() => Math.random() - 0.5),
+      check: (ans) => norm(ans) === norm(target),
+      expected: target
+    };
+  }
+
+  if (mode === 'comparison') {
+    const availableForms = ['comparative', 'superlative'].filter((key) => item[key]);
+    const formKey = availableForms[Math.floor(Math.random() * availableForms.length)];
+    const target = item[formKey];
+    const label = formKey === 'comparative' ? 'Comparative' : 'Superlative';
+    const choices = [target, ...pickDistractors(pool, item, (w) => w[formKey])];
+    return {
+      mode,
+      prompt: item.lemma,
+      sub: `${label} · ${item.en.join(', ')}`,
+      format: 'mcq',
+      choices: choices.sort(() => Math.random() - 0.5),
+      check: (ans) => norm(ans) === norm(target),
+      expected: target
     };
   }
 
@@ -81,6 +144,7 @@ export function buildQuestion(mode, item, pool, options) {
   const dir = options.meaningDir === 'mixed'
     ? (Math.random() < 0.5 ? 'de2en' : 'en2de')
     : options.meaningDir;
+  const directionLabel = dir === 'en2de' ? 'Translate to German' : 'Translate to English';
 
   if (dir === 'en2de') {
     const prompt = item.en.slice(0, 2).join(' / ');
@@ -88,7 +152,7 @@ export function buildQuestion(mode, item, pool, options) {
     return {
       mode: 'meaning',
       prompt,
-      sub: `POS: ${item.pos}`,
+      sub: directionLabel,
       format: options.answerFormat,
       choices: choices.sort(() => Math.random() - 0.5),
       check: (ans) => norm(ans) === norm(item.lemma),
@@ -101,7 +165,7 @@ export function buildQuestion(mode, item, pool, options) {
   return {
     mode: 'meaning',
     prompt: item.article ? `${item.article} ${item.lemma}` : item.lemma,
-    sub: `POS: ${item.pos}`,
+    sub: directionLabel,
     format: options.answerFormat,
     choices: choices.sort(() => Math.random() - 0.5),
     check: (ans) => item.en.some((g) => norm(g) === norm(ans)),
